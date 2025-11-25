@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,5 +14,17 @@ class Recordatorio extends Model
     public function nota()
     {
         return $this->belongsTo(Nota::class);
+    }
+
+    public function actividades()
+    {
+        return $this->hasMany(\App\Models\Actividad::class);
+    }
+
+    protected static function booted()
+    {
+        static::deleting(function ($recordatorio) {
+            $recordatorio->actividades()->delete();
+        });
     }
 }

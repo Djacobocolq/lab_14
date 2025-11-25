@@ -12,8 +12,6 @@ class Nota extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = ['user_id', 'titulo', 'contenido'];
-
-    // Alcance global: solo mostrar notas activas
     protected static function booted()
     {
         static::addGlobalScope('activa', function (Builder $builder) {

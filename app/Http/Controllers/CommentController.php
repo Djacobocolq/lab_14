@@ -9,9 +9,6 @@ use Illuminate\Support\Facades\Auth;
 
 class CommentController extends Controller
 {
-    /**
-     * Guarda un nuevo comentario en la base de datos.
-     */
     public function store(Request $request, $postId)
     {
         $request->validate([
@@ -28,9 +25,6 @@ class CommentController extends Controller
                          ->with('success', 'Comentario agregado correctamente.');
     }
 
-    /**
-     * Muestra el formulario para editar un comentario existente.
-     */
     public function edit(Comment $comment)
     {
         if ($comment->user_id !== Auth::id()) {
@@ -40,9 +34,6 @@ class CommentController extends Controller
         return view('comments.edit', compact('comment'));
     }
 
-    /**
-     * Actualiza el comentario en la base de datos.
-     */
     public function update(Request $request, Comment $comment)
     {
         if ($comment->user_id !== Auth::id()) {
@@ -61,9 +52,6 @@ class CommentController extends Controller
                          ->with('success', 'Comentario actualizado correctamente.');
     }
 
-    /**
-     * Elimina un comentario existente.
-     */
     public function destroy(Comment $comment)
     {
         if ($comment->user_id !== Auth::id()) {

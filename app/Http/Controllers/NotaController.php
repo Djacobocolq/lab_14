@@ -6,34 +6,23 @@ use App\Models\Nota;
 use App\Models\Recordatorio;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class NotaController extends Controller
 {
-    /**
-     * Mostrar listado de notas.
-     */
     public function index()
     {
-        // Cargar notas junto a su recordatorio y usuario relacionados
-        $notas = Nota::with('recordatorio', 'user')->get();
+        $notas = Nota::with(['recordatorio', 'user'])->get();
 
-        // ✅ Cambiado: apunta a la vista dentro de la carpeta "posts"
         return view('posts.nota', compact('notas'));
     }
 
-    /**
-     * Mostrar formulario para crear una nueva nota.
-     */
     public function create()
     {
         $usuarios = User::all();
-        // Si tienes un formulario dentro de posts, cámbialo igual:
         return view('posts.nota_form', compact('usuarios'));
     }
 
-    /**
-     * Guardar una nueva nota en la base de datos.
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -43,20 +32,71 @@ class NotaController extends Controller
             'fecha_vencimiento' => 'required|date',
         ]);
 
-        // Crear la nota
         $nota = Nota::create([
             'titulo' => $request->titulo,
             'contenido' => $request->contenido,
             'user_id' => $request->user_id,
         ]);
 
-        // Crear el recordatorio asociado
         Recordatorio::create([
             'nota_id' => $nota->id,
             'fecha_vencimiento' => $request->fecha_vencimiento,
             'completado' => false,
         ]);
 
-        return redirect()->route('notas.index')->with('success', 'Nota creada correctamente.');
+        return redirect()->route('notas.index')
+            ->with('success', 'Nota creada correctamente.');
+    }
+
+    public function edit($id)
+    {
+        $nota = Nota::with('recordatorio')->findOrFail($id);
+        $usuarios = User::all();
+
+        return view('posts.nota_edit', compact('nota', 'usuarios'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'titulo' => 'required|string|max:255',
+            'contenido' => 'required|string',
+            'fecha_vencimiento' => 'required|date',
+        ]);
+
+        $nota = Nota::findOrFail($id);
+
+        $nota->update([
+            'titulo' => $request->titulo,
+            'contenido' => $request->contenido,
+        ]);
+
+        if ($nota->recordatorio) {
+            $nota->recordatorio->update([
+                'fecha_vencimiento' => $request->fecha_vencimiento,
+            ]);
+        }
+
+        return redirect()->route('notas.index')
+            ->with('success', 'Nota actualizada correctamente.');
+    }
+
+    public function destroy($id)
+    {
+        $nota = Nota::with('recordatorio')->findOrFail($id);
+
+        if ($nota->recordatorio) {
+
+            DB::table('actividades')
+                ->where('recordatorio_id', $nota->recordatorio->id)
+                ->delete();
+
+            $nota->recordatorio->delete();
+        }
+
+        $nota->delete();
+
+        return redirect()->route('notas.index')
+            ->with('success', 'Nota eliminada con su recordatorio y actividades.');
     }
 }

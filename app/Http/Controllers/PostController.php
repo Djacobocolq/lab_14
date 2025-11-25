@@ -10,12 +10,12 @@ class PostController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('auth'); // Requiere autenticación
+        $this->middleware('auth');
     }
 
     public function index()
     {
-        $posts = Post::with('user')->get(); // Carga posts con sus usuarios
+        $posts = Post::with('user')->get();
         return view('posts.index', compact('posts'));
     }
 
